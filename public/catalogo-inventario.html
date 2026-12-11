@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLuz | Catálogo e Inventario Farmacéutico (CUS03)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <script src="/assets/js/common.js"></script>
+</head>
+<body class="h-screen flex overflow-hidden bg-[#f4f6f9]">
+
+    <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800"></aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-12 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                <span>Módulo Actual</span>
+                <i class="fa-solid fa-arrow-right text-[10px] text-blue-600"></i>
+                <span class="text-slate-700">Almacén · FormInventario (CUS03 / RF02)</span>
+            </div>
+            <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                <span class="text-[11px] font-semibold text-blue-800">Sincronizado con Tabla: producto</span>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Control de Catálogo e Inventario</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Monitoreo de existencias en tiempo real, precios unitarios y fechas de vencimiento</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+                        <input id="filtro" type="text" placeholder="Filtrar medicamento o categoría..." class="text-xs text-slate-700 focus:outline-none w-52">
+                    </div>
+                    <button id="btnNuevo" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-sm transition items-center gap-2">
+                        <i class="fa-solid fa-plus"></i><span>Registrar Medicamento</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
+                            <th class="py-4 px-6">Código (<code class="lowercase">cod_producto</code>)</th>
+                            <th class="py-4 px-6">Nombre del Medicamento</th>
+                            <th class="py-4 px-6">Categoría</th>
+                            <th class="py-4 px-6">Precio Unitario</th>
+                            <th class="py-4 px-6">Stock Actual</th>
+                            <th class="py-4 px-6">Vencimiento</th>
+                            <th class="py-4 px-6">Estado de Alerta</th>
+                            <th id="thAcc" class="py-4 px-6 text-right hidden">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal registrar / editar -->
+    <div id="modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 items-center justify-center p-4">
+        <div class="bg-white rounded-xl w-full max-w-lg shadow-xl">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="mTitulo" class="font-bold text-slate-800 text-sm">Registrar Medicamento</h3>
+                <button id="mCerrar" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 grid grid-cols-2 gap-4 text-xs">
+                <div class="col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del medicamento</label>
+                    <input id="mNombre" maxlength="150" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría</label>
+                    <input id="mCategoria" list="categorias" maxlength="60" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600">
+                    <datalist id="categorias"></datalist></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Precio unitario (S/)</label>
+                    <input id="mPrecio" type="number" min="0" step="0.01" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Stock actual</label>
+                    <input id="mStock" type="number" min="0" step="1" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Stock mínimo (alerta)</label>
+                    <input id="mMinimo" type="number" min="0" step="1" value="10" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha de vencimiento</label>
+                    <input id="mVence" type="date" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600"></div>
+                <label class="flex items-center gap-2 mt-5 font-semibold text-slate-700"><input id="mReceta" type="checkbox" class="rounded"> Requiere receta médica</label>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-3">
+                <button id="mCancelar" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button id="mGuardar" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+(async () => {
+    const user = await MyLuz.initShell('catalogo-inventario');
+    if (!user) return;
+    const { api, esc, money, fmtDia, toast } = MyLuz;
+    const $ = id => document.getElementById(id);
+    const admin = user.rol === 'admin';
+    if (admin) { $('btnNuevo').classList.remove('hidden'); $('btnNuevo').classList.add('flex'); $('thAcc').classList.remove('hidden'); }
+
+    let productos = [], editando = null;
+
+    function badges(p) {
+        const b = [];
+        if (p.vencido) b.push('<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-200 text-red-800 uppercase">Vencido</span>');
+        else if (p.prox_vencer) b.push('<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700 uppercase">Próx. Vencer</span>');
+        if (p.stock_bajo) b.push('<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">Stock Bajo</span>');
+        return b.length ? b.join(' ') : '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">Óptimo</span>';
+    }
+
+    function render() {
+        const q = $('filtro').value.trim().toLowerCase();
+        const lista = productos.filter(p => !q || p.nombre.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q));
+        $('tbody').innerHTML = lista.length ? lista.map(p => `
+            <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-4 px-6 font-mono text-slate-400">#PROD-${String(p.cod_producto).padStart(3, '0')}</td>
+                <td class="py-4 px-6 font-bold text-slate-800">${esc(p.nombre)}${p.requiere_receta ? ' <span class="ml-1 text-[9px] font-bold text-blue-700 bg-blue-50 border border-blue-100 rounded px-1.5 py-0.5 uppercase">Receta</span>' : ''}</td>
+                <td class="py-4 px-6 text-slate-600">${esc(p.categoria)}</td>
+                <td class="py-4 px-6 font-bold text-slate-800">${money(p.precio_unitario)}</td>
+                <td class="py-4 px-6 font-bold ${p.stock_bajo ? 'text-amber-600' : 'text-slate-800'}">${p.stock} und.</td>
+                <td class="py-4 px-6 ${p.vencido || p.prox_vencer ? 'font-semibold text-red-600' : 'text-slate-600'}">${fmtDia(p.fecha_vencimiento)}</td>
+                <td class="py-4 px-6 space-x-1">${badges(p)}</td>
+                ${admin ? `<td class="py-4 px-6 text-right space-x-1.5">
+                    <button data-edit="${p.cod_producto}" class="w-7 h-7 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 inline-flex items-center justify-center" title="Editar"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                    <button data-baja="${p.cod_producto}" class="w-7 h-7 rounded-md bg-red-50 text-red-600 hover:bg-red-100 inline-flex items-center justify-center" title="Dar de baja"><i class="fa-solid fa-trash text-[11px]"></i></button></td>` : ''}
+            </tr>`).join('')
+            : `<tr><td colspan="8" class="py-8 text-center text-slate-400">No se encontraron medicamentos.</td></tr>`;
+        $('categorias').innerHTML = [...new Set(productos.map(p => p.categoria))].map(c => `<option value="${esc(c)}">`).join('');
+    }
+
+    async function cargar() {
+        try { productos = (await api('/api/productos')).productos; render(); }
+        catch (e) { toast(e.message, 'err'); }
+    }
+
+    const abrir = p => {
+        editando = p ? p.cod_producto : null;
+        $('mTitulo').textContent = p ? 'Editar Medicamento' : 'Registrar Medicamento';
+        $('mNombre').value = p?.nombre || ''; $('mCategoria').value = p?.categoria || '';
+        $('mPrecio').value = p?.precio_unitario ?? ''; $('mStock').value = p?.stock ?? '';
+        $('mMinimo').value = p?.stock_minimo ?? 10; $('mVence').value = p?.fecha_vencimiento || '';
+        $('mReceta').checked = !!p?.requiere_receta;
+        $('modal').classList.remove('hidden'); $('modal').classList.add('flex');
+        $('mNombre').focus();
+    };
+    const cerrar = () => { $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); };
+
+    $('btnNuevo').onclick = () => abrir(null);
+    $('mCerrar').onclick = $('mCancelar').onclick = cerrar;
+    $('filtro').addEventListener('input', render);
+
+    $('tbody').addEventListener('click', async e => {
+        const ed = e.target.closest('[data-edit]'), ba = e.target.closest('[data-baja]');
+        if (ed) abrir(productos.find(p => p.cod_producto === Number(ed.dataset.edit)));
+        if (ba) {
+            const p = productos.find(x => x.cod_producto === Number(ba.dataset.baja));
+            if (!confirm(`¿Dar de baja "${p.nombre}"? Dejará de aparecer en el catálogo y en el POS (se conserva su historial).`)) return;
+            try { await api('/api/productos/' + p.cod_producto, { method: 'DELETE' }); toast('Medicamento dado de baja'); cargar(); }
+            catch (err) { toast(err.message, 'err'); }
+        }
+    });
+
+    $('mGuardar').onclick = async () => {
+        const body = {
+            nombre: $('mNombre').value, categoria: $('mCategoria').value,
+            precio_unitario: $('mPrecio').value, stock: $('mStock').value, stock_minimo: $('mMinimo').value,
+            fecha_vencimiento: $('mVence').value || null, requiere_receta: $('mReceta').checked
+        };
+        $('mGuardar').disabled = true;
+        try {
+            await api(editando ? '/api/productos/' + editando : '/api/productos', { method: editando ? 'PUT' : 'POST', body });
+            toast(editando ? 'Medicamento actualizado' : 'Medicamento registrado');
+            cerrar(); cargar();
+        } catch (e) { toast(e.message, 'err'); }
+        finally { $('mGuardar').disabled = false; }
+    };
+
+    cargar();
+})();
+</script>
+</body>
+</html>

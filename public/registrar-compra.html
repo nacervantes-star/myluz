@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLuz | Registro de Compras y Proveedores (CUS02)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <script src="/assets/js/common.js"></script>
+</head>
+<body class="h-screen flex overflow-hidden bg-[#f4f6f9]">
+
+    <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800"></aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-12 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                <span>Módulo Actual</span>
+                <i class="fa-solid fa-arrow-right text-[10px] text-blue-600"></i>
+                <span class="text-slate-700">Abastecimiento · IU-Registrar Compra (CUS02 / RF05)</span>
+            </div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">Acceso Exclusivo: Rol Administrador</span>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Órdenes de Reposición y Proveedores</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Ingreso de compras a droguerías/distribuidoras con incremento automático de stock (Tabla: <code class="text-blue-600">compra</code>)</p>
+                </div>
+                <button id="btnProv" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-building-user"></i><span>+ Nuevo Proveedor</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-6 mb-6">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pb-3 mb-4 border-b border-slate-100">1. Selección y Validación de Proveedor (IU-Buscar Proveedor)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="md:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Proveedor Farmacéutico (<code class="text-blue-600">nombre_proveedor</code>)</label>
+                        <select id="proveedor" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-600"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">RUC Validado (<code class="text-blue-600">ruc_proveedor</code>)</label>
+                        <input id="ruc" type="text" readonly class="w-full text-xs font-mono font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha de Compra (<code class="text-blue-600">fecha_compra</code>)</label>
+                        <input id="fechaCompra" type="date" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600">
+                    </div>
+                </div>
+
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pb-3 mb-4 border-b border-slate-100">2. Líneas de Abastecimiento (Tabla: <code class="text-blue-600 lowercase">detalle_compra</code>)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end mb-5 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                    <div class="md:col-span-5">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Medicamento a Reponer</label>
+                        <select id="producto" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg px-3 py-2"></select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cantidad (<code class="lowercase">cantidad</code>)</label>
+                        <input id="cantidad" type="number" min="1" step="1" value="10" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Costo Unitario S/ (<code class="lowercase">precio_compra</code>)</label>
+                        <input id="costo" type="number" min="0" step="0.01" placeholder="0.00" class="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <button id="btnAgregar" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-3 rounded-lg transition">+ Agregar Línea</button>
+                    </div>
+                </div>
+
+                <table class="w-full text-left border-collapse mb-6">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                            <th class="py-3 px-4">Código</th><th class="py-3 px-4">Medicamento</th>
+                            <th class="py-3 px-4">Cantidad Ingresada</th><th class="py-3 px-4">Costo de Compra</th>
+                            <th class="py-3 px-4">Subtotal (<code class="lowercase">calcularSubtotal()</code>)</th><th class="py-3 px-4"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                </table>
+
+                <div class="flex flex-wrap items-center justify-between pt-4 border-t border-slate-100 gap-4">
+                    <div class="text-xs text-slate-500">
+                        Método GRASP invocado: <code class="text-blue-600 font-semibold">Compra.calcularTotalCompra()</code> · Total Orden:
+                        <span id="total" class="text-lg font-extrabold text-slate-900 ml-1">S/ 0.00</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="btnCancelar" class="px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Cancelar</button>
+                        <button id="btnRegistrar" class="px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-blue-600 disabled:opacity-60 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i><span>Registrar Compra y Actualizar Stock</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal nuevo proveedor -->
+    <div id="modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 items-center justify-center p-4">
+        <div class="bg-white rounded-xl w-full max-w-md shadow-xl">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">Nuevo Proveedor</h3>
+                <button id="mCerrar" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-xs">
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Razón social</label>
+                    <input id="pNombre" maxlength="150" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-semibold focus:outline-none focus:border-blue-600"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">RUC (11 dígitos)</label>
+                    <input id="pRuc" maxlength="11" inputmode="numeric" class="w-full border border-slate-200 bg-slate-50 rounded-lg px-3 py-2 font-mono font-semibold focus:outline-none focus:border-blue-600"></div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-3">
+                <button id="mCancelar" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button id="mGuardar" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+(async () => {
+    const user = await MyLuz.initShell('registrar-compra');
+    if (!user) return;
+    const { api, esc, money, toast, hoyLima } = MyLuz;
+    const $ = id => document.getElementById(id);
+    let proveedores = [], productos = [];
+    const lineas = []; // {cod_producto, nombre, cantidad, precio_compra}
+
+    $('fechaCompra').value = hoyLima();
+
+    function pintarProveedores(seleccionar) {
+        $('proveedor').innerHTML = proveedores.map(p => `<option value="${p.id_proveedor}">${esc(p.nombre_proveedor)} (RUC: ${esc(p.ruc_proveedor)})</option>`).join('');
+        if (seleccionar) $('proveedor').value = seleccionar;
+        const p = proveedores.find(x => x.id_proveedor === Number($('proveedor').value));
+        $('ruc').value = p ? p.ruc_proveedor : '';
+    }
+    function pintarProductos() {
+        $('producto').innerHTML = productos.map(p => `<option value="${p.cod_producto}">${esc(p.nombre)} (Stock actual: ${p.stock} und.)</option>`).join('');
+    }
+    function pintarLineas() {
+        $('tbody').innerHTML = lineas.length ? lineas.map((l, i) => `
+            <tr>
+                <td class="py-3.5 px-4 font-mono text-slate-400">#PROD-${String(l.cod_producto).padStart(3, '0')}</td>
+                <td class="py-3.5 px-4 font-bold text-slate-800">${esc(l.nombre)}</td>
+                <td class="py-3.5 px-4 font-semibold text-emerald-700">+${l.cantidad} unidades</td>
+                <td class="py-3.5 px-4">${money(l.precio_compra)}</td>
+                <td class="py-3.5 px-4 font-bold text-slate-900">${money(l.cantidad * l.precio_compra)}</td>
+                <td class="py-3.5 px-4 text-right"><button data-del="${i}" class="text-slate-400 hover:text-red-600" title="Quitar"><i class="fa-solid fa-xmark"></i></button></td>
+            </tr>`).join('')
+            : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Aún no hay líneas de abastecimiento.</td></tr>';
+        $('total').textContent = money(lineas.reduce((s, l) => s + l.cantidad * l.precio_compra, 0));
+    }
+
+    async function cargar() {
+        try {
+            [proveedores, productos] = await Promise.all([
+                api('/api/proveedores').then(r => r.proveedores),
+                api('/api/productos').then(r => r.productos)
+            ]);
+            pintarProveedores(); pintarProductos(); pintarLineas();
+        } catch (e) { toast(e.message, 'err'); }
+    }
+
+    $('proveedor').onchange = () => pintarProveedores($('proveedor').value);
+
+    $('btnAgregar').onclick = () => {
+        const cod = Number($('producto').value), q = Math.floor(Number($('cantidad').value)), pc = Number($('costo').value);
+        const p = productos.find(x => x.cod_producto === cod);
+        if (!p) return toast('Seleccione un medicamento', 'warn');
+        if (!(q >= 1)) return toast('La cantidad debe ser al menos 1', 'warn');
+        if (!($('costo').value !== '' && pc >= 0)) return toast('Ingrese el costo unitario de compra', 'warn');
+        const ex = lineas.find(l => l.cod_producto === cod);
+        if (ex) { ex.cantidad += q; ex.precio_compra = pc; }
+        else lineas.push({ cod_producto: cod, nombre: p.nombre, cantidad: q, precio_compra: pc });
+        $('costo').value = ''; pintarLineas();
+    };
+    $('tbody').addEventListener('click', e => {
+        const b = e.target.closest('[data-del]'); if (!b) return;
+        lineas.splice(Number(b.dataset.del), 1); pintarLineas();
+    });
+    $('btnCancelar').onclick = () => { lineas.length = 0; pintarLineas(); };
+
+    $('btnRegistrar').onclick = async () => {
+        if (!lineas.length) return toast('Agregue al menos una línea de abastecimiento', 'warn');
+        $('btnRegistrar').disabled = true;
+        try {
+            const r = await api('/api/compras', { method: 'POST', body: {
+                id_proveedor: Number($('proveedor').value), fecha_compra: $('fechaCompra').value,
+                lineas: lineas.map(l => ({ cod_producto: l.cod_producto, cantidad: l.cantidad, precio_compra: l.precio_compra }))
+            }});
+            toast(`Compra #${r.id_compra} registrada · ${money(r.total)} · stock actualizado`);
+            lineas.length = 0; cargar();
+        } catch (e) { toast(e.message, 'err'); }
+        finally { $('btnRegistrar').disabled = false; }
+    };
+
+    // Nuevo proveedor
+    const abrir = () => { $('pNombre').value = ''; $('pRuc').value = ''; $('modal').classList.remove('hidden'); $('modal').classList.add('flex'); $('pNombre').focus(); };
+    const cerrar = () => { $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); };
+    $('btnProv').onclick = abrir;
+    $('mCerrar').onclick = $('mCancelar').onclick = cerrar;
+    $('mGuardar').onclick = async () => {
+        $('mGuardar').disabled = true;
+        try {
+            const r = await api('/api/proveedores', { method: 'POST', body: { nombre_proveedor: $('pNombre').value, ruc_proveedor: $('pRuc').value } });
+            proveedores = (await api('/api/proveedores')).proveedores;
+            pintarProveedores(r.id_proveedor); cerrar(); toast('Proveedor registrado');
+        } catch (e) { toast(e.message, 'err'); }
+        finally { $('mGuardar').disabled = false; }
+    };
+
+    cargar();
+})();
+</script>
+</body>
+</html>

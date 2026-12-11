@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLuz | Resumen de Ventas y Caja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <script src="/assets/js/common.js"></script>
+</head>
+<body class="h-screen flex overflow-hidden bg-[#f4f6f9]">
+
+    <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800"></aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-12 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                <span>Módulo Actual</span>
+                <i class="fa-solid fa-arrow-right text-[10px] text-blue-600"></i>
+                <span class="text-slate-700">Operaciones y Cuadre de Caja</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="badgeNube" class="flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full text-[11px] font-semibold text-blue-800">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span><span>PostgreSQL conectado</span>
+                </div>
+                <div id="badgeCola" class="hidden items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                    <i class="fa-solid fa-rotate text-[11px]"></i><span></span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Resumen de Ventas</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Control de ingresos diarios, sincronización en la nube y alertas operativas</p>
+                </div>
+                <div class="flex items-center gap-3 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-3">Fecha Operativa:</span>
+                    <input id="fecha" type="date" class="text-xs font-semibold text-slate-700 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-600">
+                    <button id="btnFiltrar" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-filter text-[10px]"></i><span>Filtrar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+                <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-blue-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ingresos del Día (Caja)</p>
+                        <p id="kIng" class="text-2xl font-extrabold text-slate-800 mt-1">S/ 0.00</p>
+                        <p id="kIngSub" class="text-[11px] text-blue-600 font-medium mt-1">—</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-wallet"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-sky-500 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sincronizadas en Nube</p>
+                        <p id="kSync" class="text-2xl font-extrabold text-slate-800 mt-1">S/ 0.00</p>
+                        <p id="kSyncSub" class="text-[11px] text-sky-600 font-medium mt-1">—</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-lg"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-amber-500 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cola Local (Sin Red)</p>
+                        <p id="kCola" class="text-2xl font-extrabold text-slate-800 mt-1">S/ 0.00</p>
+                        <p id="kColaSub" class="text-[11px] text-amber-600 font-medium mt-1">—</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-hard-drive"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-indigo-600 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alertas de Inventario</p>
+                        <p id="kAl" class="text-2xl font-extrabold text-slate-800 mt-1">0 Lotes</p>
+                        <p id="kAlSub" class="text-[11px] text-indigo-600 font-medium mt-1">—</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-bell"></i></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-user-doctor text-blue-600 text-sm"></i>
+                                <h3 class="font-bold text-slate-800 text-sm">Rendimiento Comercial de Turno</h3>
+                            </div>
+                            <span id="lblTurno" class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">Turno Hoy</span>
+                        </div>
+                        <div id="vendedores" class="mt-4 space-y-2"></div>
+
+                        <div class="mt-6">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                                <span>Alertas Preventivas de Stock y Lotes (RF02)</span>
+                            </p>
+                            <div id="alertas" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <div class="bg-slate-900 text-white p-4 rounded-xl">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-robot"></i> Asistente Chatbot MyLuz - Activo 24/7
+                                </span>
+                                <a id="lnkBot" href="/chatbot.html" class="hidden text-[11px] text-blue-300 underline hover:text-white">Ver registros</a>
+                            </div>
+                            <div id="ultimaBot"><p class="text-xs text-slate-400">Sin consultas registradas.</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 shadow-sm p-6">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-blue-600 text-sm"></i>
+                            <h3 class="font-bold text-slate-800 text-sm">Detalle de Transacciones (Tabla: <code class="text-blue-600">venta</code>)</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="totalTabla" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">Total: S/ 0.00</span>
+                            <a href="/registrar-venta.html" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">+ Nueva Venta</a>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    <th class="py-3 px-3">Nro. Venta</th>
+                                    <th class="py-3 px-3">Fecha / Hora</th>
+                                    <th class="py-3 px-3">Cliente (<code class="lowercase">nom_cliente</code>)</th>
+                                    <th class="py-3 px-3">Total Venta</th>
+                                    <th class="py-3 px-3">Estado Sincronización</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+(async () => {
+    const user = await MyLuz.initShell('index');
+    if (!user) return;
+    const { api, esc, money, nro, fmtFecha, fmtDia, diaLima, hoyLima, toast, cola } = MyLuz;
+    const $ = id => document.getElementById(id);
+    if (user.rol === 'admin') $('lnkBot').classList.remove('hidden');
+    $('fecha').value = hoyLima();
+
+    const badgeNube = ok => {
+        $('badgeNube').className = `flex items-center gap-2 border px-3 py-1 rounded-full text-[11px] font-semibold ${ok ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-red-50 border-red-200 text-red-700'}`;
+        $('badgeNube').innerHTML = `<span class="w-2 h-2 rounded-full ${ok ? 'bg-blue-600' : 'bg-red-600'}"></span><span>${ok ? 'PostgreSQL conectado' : 'Sin conexión con la nube'}</span>`;
+    };
+    const iniciales = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+    async function cargar() {
+        const fecha = $('fecha').value || hoyLima();
+        let d;
+        try { d = await api('/api/dashboard?fecha=' + encodeURIComponent(fecha)); badgeNube(true); }
+        catch (e) { badgeNube(false); toast(e.message, 'err'); }
+
+        const pendientes = cola.all().filter(v => diaLima(v.fecha_local) === fecha);
+        const enCola = pendientes.filter(v => !v.error);
+        const totalCola = enCola.reduce((s, v) => s + Number(v.total || 0), 0);
+        const todaCola = cola.all();
+        $('badgeCola').className = todaCola.length ? 'flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full' : 'hidden';
+        $('badgeCola').lastElementChild.textContent = `${todaCola.length} en cola local`;
+
+        const tot = d ? d.resumen.total : 0, cant = d ? d.resumen.cantidad : 0;
+        $('kIng').textContent = money(tot + totalCola);
+        $('kIngSub').textContent = `${cant + enCola.length} ventas registradas`;
+        $('kSync').textContent = money(tot);
+        $('kSyncSub').textContent = `${cant} registros en PostgreSQL`;
+        $('kCola').textContent = money(totalCola);
+        $('kColaSub').textContent = `${enCola.length} venta(s) pendiente(s) de envío`;
+        $('lblTurno').textContent = fecha === hoyLima() ? 'Turno Hoy' : fmtDia(fecha);
+        if (!d) return;
+
+        const r = d.resumen;
+        $('kAl').textContent = `${d.alertas.length} Lotes`;
+        $('kAlSub').textContent = `${r.stock_bajo} stock bajo · ${r.por_vencer} próx. vencer/vencidos`;
+
+        $('vendedores').innerHTML = d.vendedores.length ? d.vendedores.map(v => `
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">${esc(iniciales(v.nombre_completo))}</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">${esc(v.nombre_completo)}</p>
+                        <p class="text-[11px] text-slate-500">Rol: ${v.rol === 'admin' ? 'Administrador' : 'Vendedor / Farmacéutico'} · ${money(v.total)}</p>
+                    </div>
+                </div>
+                <div class="text-right"><p class="text-base font-extrabold text-blue-700">${v.ventas}</p><p class="text-[10px] uppercase font-bold text-slate-400">Ventas</p></div>
+            </div>`).join('')
+            : '<p class="text-xs text-slate-400">Sin ventas registradas en esta fecha.</p>';
+
+        $('alertas').innerHTML = d.alertas.length ? d.alertas.map(p => {
+            const badge = p.vencido ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-200 text-red-800">Vencido: ${fmtDia(p.fecha_vencimiento)}</span>`
+                : p.prox_vencer ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700">Vence: ${fmtDia(p.fecha_vencimiento)}</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Stock: ${p.stock} und.</span>`;
+            return `<div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/70 text-xs">
+                <div><p class="font-semibold text-slate-800">${esc(p.nombre)}</p>
+                <p class="text-[11px] text-slate-500">Categoría: ${esc(p.categoria)} · Stock: ${p.stock} und. · Vence: ${fmtDia(p.fecha_vencimiento)}</p></div>${badge}</div>`;
+        }).join('') : '<p class="text-xs text-slate-400">Sin alertas: inventario en niveles óptimos.</p>';
+
+        const u = d.ultima_consulta;
+        $('ultimaBot').innerHTML = u ? `
+            <p class="text-xs text-slate-300">Última consulta: <span class="text-white font-medium">"${esc(u.consulta)}"</span></p>
+            <p class="text-xs text-blue-300 mt-0.5">Respuesta emitida: "${esc(u.respuesta)}"</p>` : '<p class="text-xs text-slate-400">Sin consultas registradas.</p>';
+
+        const filaCola = v => `
+            <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-3 font-mono font-semibold text-slate-400">Local</td>
+                <td class="py-3.5 px-3 text-slate-500">${fmtFecha(v.fecha_local)}</td>
+                <td class="py-3.5 px-3 font-semibold text-slate-800">${esc(v.cliente.nombre)} <span class="text-slate-400 font-normal">(${esc(v.cliente.doc)})</span></td>
+                <td class="py-3.5 px-3 font-bold text-slate-900">${money(v.total)}</td>
+                <td class="py-3.5 px-3">${v.error
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700" title="${esc(v.error)}">Rechazada</span>
+                       <button data-descartar="${esc(v.client_uuid)}" class="ml-1 text-[10px] text-slate-500 underline">Descartar</button>
+                       <p class="text-[10px] text-red-600 mt-0.5">${esc(v.error)}</p>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Local (Pendiente Sync)</span>`}</td>
+            </tr>`;
+        const filaDb = v => `
+            <tr class="hover:bg-slate-50">
+                <td class="py-3.5 px-3 font-mono font-semibold text-slate-500">${nro(v.nro_venta)}</td>
+                <td class="py-3.5 px-3 text-slate-500">${fmtFecha(v.fecha_venta)}</td>
+                <td class="py-3.5 px-3 font-semibold text-slate-800">${esc(v.nom_cliente)} <span class="text-slate-400 font-normal">(DNI/RUC: ${esc(v.doc_identidad)})</span></td>
+                <td class="py-3.5 px-3 font-bold text-slate-900">${money(v.total)}</td>
+                <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span> En Nube (PostgreSQL)</span></td>
+            </tr>`;
+        const filas = pendientes.map(filaCola).join('') + d.ventas.map(filaDb).join('');
+        $('tbody').innerHTML = filas || '<tr><td colspan="5" class="py-8 text-center text-slate-400">No hay ventas registradas en esta fecha.</td></tr>';
+        $('totalTabla').textContent = 'Total: ' + money(tot + totalCola);
+    }
+
+    $('tbody').addEventListener('click', e => {
+        const id = e.target.dataset && e.target.dataset.descartar;
+        if (id && confirm('¿Descartar esta venta de la cola local? No se registrará en la nube.')) { cola.remove(id); cargar(); }
+    });
+    $('btnFiltrar').onclick = cargar;
+    window.addEventListener('myluz:cola-sync', cargar);
+    window.addEventListener('online', cargar);
+    cargar();
+})();
+</script>
+</body>
+</html>

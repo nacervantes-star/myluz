@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLuz | Asistente Chatbot 24/7 y Auditoría (CUS05)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <script src="/assets/js/common.js"></script>
+</head>
+<body class="h-screen flex overflow-hidden bg-[#f4f6f9]">
+
+    <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shrink-0 select-none border-r border-slate-800"></aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-12 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                <span>Módulo Actual</span>
+                <i class="fa-solid fa-arrow-right text-[10px] text-blue-600"></i>
+                <span id="hdrModulo" class="text-slate-700">modulo_chatbot_ui · FormChatbot (CUS05 / RF04)</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a id="lnkLogin" href="/login.html" class="hidden text-xs font-semibold text-blue-600 hover:underline">Acceso del personal →</a>
+                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span><span class="text-[11px] font-semibold text-emerald-800">Activo</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Atención Automatizada y Auditoría de Consultas</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Resolución automática de consultas sobre horarios de atención y disponibilidad de medicamentos de venta libre</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div id="colLogs" class="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm">Historial de Respuestas Automáticas (Chatbot Logs)</h3>
+                        <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded">Sincronizado con Catálogo</span>
+                    </div>
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
+                                <th class="py-3.5 px-4">Fecha y Hora</th><th class="py-3.5 px-4">Tipo de Consulta</th>
+                                <th class="py-3.5 px-4">Actor</th><th class="py-3.5 px-4">Detalle de Interacción Automática</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                    </table>
+                </div>
+
+                <div id="colChat" class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[480px]">
+                    <div class="bg-blue-600 text-white px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><i class="fa-solid fa-robot"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold leading-tight">Asistente Virtual MyLuz</h4>
+                                <p class="text-[10px] text-blue-100">Vista Pública del Actor: Cliente (HU04)</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase bg-blue-800 px-2 py-0.5 rounded">24/7</span>
+                    </div>
+                    <div id="msgs" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50 text-xs"></div>
+                    <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                        <input id="txt" type="text" maxlength="200" placeholder="Escriba su consulta sobre medicamentos u horarios..." class="flex-1 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600">
+                        <button id="btnEnviar" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+(async () => {
+    const user = await MyLuz.initShell('chatbot', { optional: true });
+    const { api, esc, fmtFecha, toast } = MyLuz;
+    const $ = id => document.getElementById(id);
+    const admin = !!user && user.rol === 'admin';
+
+    if (!admin) {
+        $('colLogs').remove();
+        $('colChat').className = 'lg:col-span-12 w-full max-w-xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[480px]';
+    }
+    if (!user) { $('hdrModulo').textContent = 'Vista Pública · Asistente Virtual'; $('lnkLogin').classList.remove('hidden'); }
+
+    const COLOR = { 'Consulta de Stock': 'text-blue-600', 'Horario Atención': 'text-emerald-600', 'Restricción Médica': 'text-amber-600' };
+    async function cargarLogs() {
+        if (!admin) return;
+        try {
+            const { logs } = await api('/api/chatbot/logs?limit=50');
+            $('logs').innerHTML = logs.length ? logs.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-4 text-slate-400 font-mono text-[11px]">${fmtFecha(l.fecha)}</td>
+                    <td class="py-3.5 px-4 font-bold ${COLOR[l.tipo_consulta] || 'text-slate-500'}">${esc(l.tipo_consulta)}</td>
+                    <td class="py-3.5 px-4 text-slate-500">${esc(l.actor)}</td>
+                    <td class="py-3.5 px-4">Consulta: [${esc(l.consulta)}] | Respuesta: ${esc(l.respuesta)}</td>
+                </tr>`).join('')
+                : '<tr><td colspan="4" class="py-8 text-center text-slate-400">Aún no hay interacciones registradas.</td></tr>';
+        } catch (e) { toast(e.message, 'err'); }
+    }
+
+    const msgs = $('msgs');
+    function burbujaBot(texto, detalles) {
+        const el = document.createElement('div');
+        el.className = 'bg-white border border-slate-200 rounded-xl rounded-tl-none p-3 max-w-[85%] shadow-sm';
+        el.innerHTML = `<p class="font-bold text-blue-600 text-[11px] mb-1">Asistente MyLuz</p><p class="text-slate-700">${esc(texto)}</p>` +
+            (detalles && detalles.length ? `<div class="mt-2 p-2 rounded bg-blue-50 border border-blue-100 text-[11px] text-blue-900">${detalles.map(d => `<p>• <strong>${esc(d.label)}:</strong> ${esc(d.valor)}</p>`).join('')}</div>` : '');
+        msgs.appendChild(el); msgs.scrollTop = msgs.scrollHeight; return el;
+    }
+    function burbujaUsuario(texto) {
+        const el = document.createElement('div');
+        el.className = 'bg-blue-600 text-white rounded-xl rounded-tr-none p-3 max-w-[80%] ml-auto shadow-sm';
+        el.innerHTML = `<p>${esc(texto)}</p>`;
+        msgs.appendChild(el); msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    burbujaBot('Bienvenido al consultorio médico y botica MyLuz (Distrito de Ate). ¿Desea consultar la disponibilidad de un medicamento de venta libre o nuestros horarios de atención?');
+
+    async function enviar() {
+        const t = $('txt').value.trim();
+        if (!t) return;
+        $('txt').value = ''; burbujaUsuario(t); $('btnEnviar').disabled = true;
+        const espera = burbujaBot('Consultando…');
+        try {
+            const r = await api('/api/chatbot/consulta', { method: 'POST', body: { mensaje: t }, noRedirect: true });
+            espera.remove(); burbujaBot(r.respuesta, r.detalles);
+        } catch (e) {
+            espera.remove(); burbujaBot(e.network ? 'No hay conexión con el servidor. Intente nuevamente en unos instantes.' : e.message);
+        } finally { $('btnEnviar').disabled = false; $('txt').focus(); }
+        cargarLogs();
+    }
+    $('btnEnviar').onclick = enviar;
+    $('txt').addEventListener('keydown', e => { if (e.key === 'Enter') enviar(); });
+
+    cargarLogs();
+})();
+</script>
+</body>
+</html>
